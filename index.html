@@ -1,0 +1,1573 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="POSTURE LAB" />
+  <meta name="theme-color" content="#0b0b0d" />
+  <title>POSTURE LAB — Entrenamiento Correctivo</title>
+  <style>
+    :root {
+      --bg: #0b0b0d;
+      --surface: #151519;
+      --surface-2: #1f1f26;
+      --border: #2c2c35;
+      --text: #f5f5f7;
+      --text-muted: #9a9aa6;
+      --accent: #b7ff2a;
+      --accent-dark: #8fd100;
+      --accent-text: #0b0b0d;
+      --danger: #ff4d5e;
+      --warn: #ffb020;
+      --ok: #38e59b;
+      --radius: 18px;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-top: env(safe-area-inset-top, 0px);
+    }
+
+    [data-theme="light"] {
+      --bg: #f3f4f6;
+      --surface: #ffffff;
+      --surface-2: #eaecef;
+      --border: #d7dbe2;
+      --text: #111318;
+      --text-muted: #5c6370;
+      --accent: #84cc16;
+      --accent-dark: #65a30d;
+      --accent-text: #0b0b0d;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: calc(84px + var(--safe-bottom));
+      min-height: 100vh;
+    }
+
+    header.app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: calc(12px + var(--safe-top)) 16px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      font-size: 16px;
+    }
+
+    .brand-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      width: 38px;
+      height: 38px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    main {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .screen {
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h1 { font-size: 24px; margin: 4px 0 6px; letter-spacing: -0.02em; }
+    h2 { font-size: 18px; margin: 18px 0 10px; letter-spacing: -0.01em; }
+    h3 { font-size: 15px; margin: 0 0 6px; }
+    p.muted { color: var(--text-muted); margin: 0 0 14px; font-size: 14px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-tight { padding: 12px 14px; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .stat {
+      background: var(--surface-2);
+      border-radius: 14px;
+      padding: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .stat-val {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .pill.accent {
+      background: color-mix(in srgb, var(--accent) 18%, transparent);
+      color: var(--accent);
+      border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+    }
+
+    .pill.danger {
+      background: color-mix(in srgb, var(--danger) 18%, transparent);
+      color: var(--danger);
+      border-color: color-mix(in srgb, var(--danger) 40%, transparent);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: none;
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+      font-family: inherit;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn-block { width: 100%; }
+    .btn-primary { background: var(--accent); color: var(--accent-text); }
+    .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: color-mix(in srgb, var(--danger) 18%, transparent); color: var(--danger); border: 1px solid color-mix(in srgb, var(--danger) 40%, transparent); }
+    .btn-sm { padding: 8px 12px; font-size: 12px; border-radius: 10px; }
+
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    /* Tabs */
+    .seg-tabs {
+      display: flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 4px;
+      border-radius: 14px;
+      margin-bottom: 14px;
+      gap: 4px;
+    }
+
+    .seg-tabs button {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 13px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .seg-tabs button.active {
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+
+    /* Exercise cards */
+    .ex-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+      transition: border-color 0.2s ease;
+    }
+
+    .ex-card.done {
+      border-color: var(--accent);
+    }
+
+    .ex-header {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .ex-illus {
+      width: 58px;
+      height: 58px;
+      flex-shrink: 0;
+      border-radius: 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+    }
+
+    .ex-meta { flex: 1; min-width: 0; }
+    .ex-title { font-weight: 800; font-size: 15px; margin: 0 0 3px; }
+    .ex-block { font-size: 11px; color: var(--accent); font-weight: 700; text-transform: uppercase; }
+    .ex-muscles { font-size: 12px; color: var(--text-muted); }
+
+    .sets-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 10px 0;
+    }
+
+    .set-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .set-chip.checked {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    .input-row {
+      display: grid;
+      grid-template-columns: 110px 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-family: inherit;
+    }
+
+    textarea { min-height: 68px; resize: vertical; }
+    label.field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin: 10px 0 4px;
+    }
+
+    details.ex-details {
+      margin-top: 10px;
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    details.ex-details summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--text);
+      font-size: 12px;
+    }
+
+    /* Alert */
+    .alert {
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      font-size: 13px;
+      border: 1px solid var(--border);
+    }
+
+    .alert.warn {
+      background: color-mix(in srgb, var(--warn) 14%, transparent);
+      border-color: color-mix(in srgb, var(--warn) 45%, transparent);
+      color: var(--text);
+    }
+
+    .alert.danger {
+      background: color-mix(in srgb, var(--danger) 15%, transparent);
+      border-color: color-mix(in srgb, var(--danger) 50%, transparent);
+      color: var(--text);
+    }
+
+    /* Chips multi-select */
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .sel-chip {
+      padding: 7px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--surface-2);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    .sel-chip.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    /* Timer Bar */
+    #timerBar {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: calc(74px + var(--safe-bottom));
+      z-index: 45;
+      background: var(--surface);
+      border: 1px solid var(--accent);
+      border-radius: 16px;
+      padding: 10px 14px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+      max-width: 696px;
+      margin: 0 auto;
+    }
+
+    #timerBar.visible { display: flex; }
+    .timer-display { font-size: 22px; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
+
+    /* Bottom Nav */
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      background: color-mix(in srgb, var(--surface) 92%, transparent);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      padding: 6px 4px calc(6px + var(--safe-bottom));
+    }
+
+    nav.bottom-nav button {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 5px 2px;
+      cursor: pointer;
+    }
+
+    nav.bottom-nav button.active {
+      color: var(--accent);
+    }
+
+    nav.bottom-nav svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.68);
+      z-index: 80;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 560px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 18px;
+      padding-bottom: calc(18px + var(--safe-bottom));
+    }
+
+    /* Calendar strip */
+    .cal-strip {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      text-align: center;
+    }
+
+    .cal-day {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 4px;
+      font-size: 11px;
+    }
+
+    .cal-day.done {
+      border-color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 16%, transparent);
+    }
+
+    canvas.chart {
+      width: 100%;
+      height: 170px;
+      display: block;
+    }
+
+    .toast {
+      position: fixed;
+      top: calc(70px + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--accent);
+      color: var(--accent-text);
+      font-weight: 800;
+      font-size: 13px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+
+  <header class="app-header">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span>POSTURE LAB</span>
+    </div>
+    <div class="header-actions">
+      <button class="icon-btn" id="themeToggle" title="Cambiar tema">🌓</button>
+      <button class="icon-btn" id="backupBtn" title="Copia de seguridad">💾</button>
+    </div>
+  </header>
+
+  <div class="toast" id="toast">Guardado</div>
+
+  <main>
+    <!-- 1. INICIO -->
+    <section id="screen-home" class="screen active">
+      <h1>Hola 👋</h1>
+      <p class="muted">Programa correctivo integrado con tus 3 días de gimnasio y fútbol (1,68 m · 65 kg).</p>
+
+      <div class="grid-3" style="margin-bottom:14px;">
+        <div class="stat">
+          <div class="stat-val" id="statWeekCount">0/2</div>
+          <div class="stat-label">Esta semana</div>
+        </div>
+        <div class="stat">
+          <div class="stat-val" id="statStreak">0</div>
+          <div class="stat-label">Racha (sem)</div>
+        </div>
+        <div class="stat">
+          <div class="stat-val" id="statPainAvg">—</div>
+          <div class="stat-label">Dolor 7d</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h3>Próxima sesión recomendada</h3>
+          <span class="pill accent" id="nextSessionBadge">45–55 min</span>
+        </div>
+        <p class="muted" id="nextSessionText" style="margin:6px 0 12px;">Sesión 1: Casa — Control pélvico, escápulas y pie/tobillo.</p>
+        <div class="grid-2">
+          <button class="btn btn-primary" onclick="openWorkout('casa')">🏠 Iniciar Casa</button>
+          <button class="btn btn-secondary" onclick="openWorkout('gym')">🏋️ Iniciar Gimnasio</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h3>Progreso semanal correctivo</h3>
+          <span id="weekPctLabel" style="font-size:12px; font-weight:700; color:var(--accent);">0%</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="weekProgressFill" style="width:0%"></div></div>
+        <p class="muted" style="margin:6px 0 0; font-size:12px;">Objetivo: 1 sesión en casa + 1 sesión en gimnasio sin interferir con Empuje, Tirón y Brazos.</p>
+      </div>
+
+      <h2>Objetivos principales</h2>
+      <div class="card card-tight">
+        <h3>🎯 A. Anteversión pélvica</h3>
+        <p class="muted" style="margin:0; font-size:13px;">Control lumbopélvico, glúteos, abdomen profundo y movilidad de flexores de cadera. Sin promesas de estiramientos aislados.</p>
+      </div>
+      <div class="card card-tight">
+        <h3>🪽 B. Hombros adelantados</h3>
+        <p class="muted" style="margin:0; font-size:13px;">Trapecio medio/inferior, romboides, deltoides posterior, manguito rotador, serrato y movilidad torácica.</p>
+      </div>
+      <div class="card card-tight">
+        <h3>🦶 C. Pie y prevención plantar</h3>
+        <p class="muted" style="margin:0; font-size:13px;">Gemelo y sóleo progresivo, tibial anterior/posterior, musculatura intrínseca y control del arco. Sin autodiagnóstico.</p>
+      </div>
+    </section>
+
+    <!-- 2. ENTRENAMIENTO -->
+    <section id="screen-workout" class="screen">
+      <div class="seg-tabs">
+        <button id="tabCasa" class="active" onclick="switchWorkoutTab('casa')">🏠 Sesión Casa</button>
+        <button id="tabGym" onclick="switchWorkoutTab('gym')">🏋️ Sesión Gimnasio</button>
+      </div>
+
+      <div class="card card-tight">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <div>
+            <h3 id="workoutHeaderTitle">Sesión 1: Casa (40–60 min)</h3>
+            <span class="muted" id="workoutProgressText" style="font-size:12px;">0 / 0 series completadas</span>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-secondary btn-sm" id="guidedBtn" onclick="toggleGuidedMode()">▶ Guiado</button>
+            <button class="btn btn-secondary btn-sm" onclick="openExerciseModal()">+ Ej.</button>
+          </div>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="workoutProgressFill" style="width:0%"></div></div>
+      </div>
+
+      <div id="guidedContainer" style="display:none;"></div>
+      <div id="exerciseList"></div>
+
+      <div class="card" style="margin-top:16px;">
+        <label class="field-label">Sensación de esfuerzo de la sesión (RPE 1–10)</label>
+        <input type="range" id="sessionRpe" min="1" max="10" value="7" oninput="document.getElementById('sessionRpeVal').textContent=this.value" />
+        <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--text-muted); margin-bottom:10px;">
+          <span>Suave (1)</span>
+          <strong style="color:var(--accent);">RPE: <span id="sessionRpeVal">7</span>/10</strong>
+          <span>Máximo (10)</span>
+        </div>
+        <button class="btn btn-primary btn-block" onclick="finishWorkout()">✅ Guardar y finalizar sesión</button>
+      </div>
+    </section>
+
+    <!-- 3. POSTURA -->
+    <section id="screen-posture" class="screen">
+      <h1>Seguimiento Postural</h1>
+      <p class="muted">Registro semanal de sensaciones y control motor. No utiliza fotos ni puntuaciones automáticas de diagnóstico.</p>
+
+      <div class="card">
+        <h3>Nuevo registro semanal</h3>
+        <label class="field-label">Sensación de posición de la pelvis (1=muy inclinada · 5=neutra/controlada)</label>
+        <select id="posPelvis">
+          <option value="1">1 — Muy inclinada / arco lumbar marcado</option>
+          <option value="2">2 — Bastante inclinada</option>
+          <option value="3" selected>3 — Intermedia / variable</option>
+          <option value="4">4 — Buen control la mayoría del día</option>
+          <option value="5">5 — Neutra y estable</option>
+        </select>
+
+        <label class="field-label">Control abdominal</label>
+        <select id="posAbs">
+          <option value="1">1 — Difícil de activar</option>
+          <option value="2">2 — Me cuesta mantenerlo</option>
+          <option value="3" selected>3 — Aceptable en ejercicios</option>
+          <option value="4">4 — Bueno en el día a día</option>
+          <option value="5">5 — Sólido y automático</option>
+        </select>
+
+        <label class="field-label">Movilidad de cadera</label>
+        <select id="posHip">
+          <option value="1">1 — Muy limitada</option>
+          <option value="2">2 — Rígida</option>
+          <option value="3" selected>3 — Normal</option>
+          <option value="4">4 — Buena</option>
+          <option value="5">5 — Muy fluida</option>
+        </select>
+
+        <label class="field-label">Posición y movilidad de hombros</label>
+        <select id="posShoulder">
+          <option value="1">1 — Muy adelantados / rígidos</option>
+          <option value="2">2 — Tensión frecuente</option>
+          <option value="3" selected>3 — Intermedio</option>
+          <option value="4">4 — Buena apertura y control escapular</option>
+          <option value="5">5 — Muy cómodo y móvil</option>
+        </select>
+
+        <label class="field-label">Sensación general de rigidez</label>
+        <select id="posStiff">
+          <option value="1">1 — Muy alta</option>
+          <option value="2">2 — Alta</option>
+          <option value="3" selected>3 — Moderada</option>
+          <option value="4">4 — Baja</option>
+          <option value="5">5 — Mínima</option>
+        </select>
+
+        <label class="field-label">Observaciones personales</label>
+        <textarea id="posNotes" placeholder="Ej: Menos tensión lumbar tras el fútbol esta semana..."></textarea>
+
+        <button class="btn btn-primary btn-block" style="margin-top:12px;" onclick="savePostureLog()">Guardar registro semanal</button>
+      </div>
+
+      <h2>Historial visual</h2>
+      <div class="card">
+        <canvas id="postureChart" class="chart"></canvas>
+      </div>
+      <div id="postureHistoryList"></div>
+    </section>
+
+    <!-- 4. DOLOR PLANTAR -->
+    <section id="screen-pain" class="screen">
+      <h1>Dolor Plantar</h1>
+      <p class="muted">Registro diario para detectar patrones y adaptar cargas. Esta app no diagnostica lesiones (el dolor plantar puede tener diversos orígenes).</p>
+
+      <div id="painAlertBox"></div>
+
+      <div class="card">
+        <h3>Registro diario</h3>
+        <label class="field-label">Intensidad del dolor: <strong id="painValLabel" style="color:var(--accent);">0</strong> / 10</label>
+        <input type="range" id="painLevel" min="0" max="10" value="0" oninput="document.getElementById('painValLabel').textContent=this.value" />
+
+        <label class="field-label">Pie afectado</label>
+        <select id="painFoot">
+          <option>Derecho</option>
+          <option>Izquierdo</option>
+          <option>Ambos</option>
+        </select>
+
+        <label class="field-label">Localización</label>
+        <div class="chip-group" id="painLocChips">
+          <span class="sel-chip" data-val="Talón">Talón</span>
+          <span class="sel-chip" data-val="Arco interno">Arco interno</span>
+          <span class="sel-chip" data-val="Arco externo">Arco externo</span>
+          <span class="sel-chip" data-val="Centro de la planta">Centro de la planta</span>
+          <span class="sel-chip" data-val="Zona delantera">Zona delantera</span>
+          <span class="sel-chip" data-val="Debajo de los dedos">Debajo de los dedos</span>
+          <span class="sel-chip" data-val="Otras zonas">Otras zonas</span>
+        </div>
+
+        <label class="field-label">Momento en que aparece</label>
+        <div class="chip-group" id="painTimeChips">
+          <span class="sel-chip" data-val="Primeros pasos al levantarse">Primeros pasos</span>
+          <span class="sel-chip" data-val="Durante el entrenamiento">Durante entreno</span>
+          <span class="sel-chip" data-val="Después del entrenamiento">Después entreno</span>
+          <span class="sel-chip" data-val="Al caminar">Al caminar</span>
+          <span class="sel-chip" data-val="Después de estar sentado">Tras estar sentado</span>
+          <span class="sel-chip" data-val="En reposo">En reposo</span>
+        </div>
+
+        <label class="field-label">Tipo de sensación</label>
+        <div class="chip-group" id="painTypeChips">
+          <span class="sel-chip" data-val="Presión">Presión</span>
+          <span class="sel-chip" data-val="Pinchazo">Pinchazo</span>
+          <span class="sel-chip" data-val="Quemazón">Quemazón</span>
+          <span class="sel-chip" data-val="Tirantez">Tirantez</span>
+          <span class="sel-chip" data-val="Dolor difuso">Dolor difuso</span>
+        </div>
+
+        <label class="field-label">Actividad realizada ese día</label>
+        <input type="text" id="painActivity" placeholder="Ej: Partido de fútbol, Día 1 Empuje, Descanso..." />
+
+        <label class="field-label">Observaciones</label>
+        <textarea id="painNotes" placeholder="Calzado utilizado, superficie, sensaciones..."></textarea>
+
+        <button class="btn btn-primary btn-block" style="margin-top:12px;" onclick="savePainLog()">Guardar registro diario</button>
+      </div>
+
+      <h2>Evolución del dolor (últimos 14 registros)</h2>
+      <div class="card">
+        <canvas id="painChart" class="chart"></canvas>
+      </div>
+      <div id="painHistoryList"></div>
+    </section>
+
+    <!-- 5. HISTORIAL Y PROGRESIÓN -->
+    <section id="screen-history" class="screen">
+      <h1>Progresión e Historial</h1>
+      <p class="muted">Evolución de cargas, calendario semanal y rachas. No se sugiere subir peso si hay dolor plantar elevado.</p>
+
+      <div class="card">
+        <h3>Calendario de los últimos 7 días</h3>
+        <div class="cal-strip" id="calStrip" style="margin-top:10px;"></div>
+      </div>
+
+      <div class="card">
+        <h3>Recomendación inteligente de carga</h3>
+        <p class="muted" id="progressionAdvice" style="margin:6px 0 0; font-size:13px;"></p>
+      </div>
+
+      <h2>Entrenamientos realizados</h2>
+      <div id="workoutHistoryList"></div>
+    </section>
+  </main>
+
+  <!-- Cronómetro flotante -->
+  <div id="timerBar">
+    <div>
+      <div style="font-size:11px; color:var(--text-muted); font-weight:700;">DESCANSO</div>
+      <div class="timer-display" id="timerDisplay">01:00</div>
+    </div>
+    <div style="display:flex; gap:6px;">
+      <button class="btn btn-secondary btn-sm" onclick="adjustTimer(-15)">-15s</button>
+      <button class="btn btn-secondary btn-sm" onclick="adjustTimer(15)">+15s</button>
+      <button class="btn btn-danger btn-sm" onclick="stopTimer()">✕</button>
+    </div>
+  </div>
+
+  <!-- Navegación inferior -->
+  <nav class="bottom-nav">
+    <button class="active" data-target="home" onclick="goTo('home')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>
+      Inicio
+    </button>
+    <button data-target="workout" onclick="goTo('workout')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 7v10M18 7v10M3 9v6M21 9v6M6 12h12"/></svg>
+      Entreno
+    </button>
+    <button data-target="posture" onclick="goTo('posture')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="2.5"/><path d="M12 7.5v8M8 10.5h8M10 15.5l-2 5.5M14 15.5l2 5.5"/></svg>
+      Postura
+    </button>
+    <button data-target="pain" onclick="goTo('pain')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 7-4-14-3 7H2"/></svg>
+      Pie
+    </button>
+    <button data-target="history" onclick="goTo('history')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+      Historial
+    </button>
+  </nav>
+
+  <!-- Modal Ejercicio (Añadir / Editar) -->
+  <div class="modal-backdrop" id="exerciseModal">
+    <div class="modal">
+      <h2 id="exModalTitle" style="margin-top:0;">Añadir ejercicio</h2>
+      <input type="hidden" id="editExId" />
+      <label class="field-label">Nombre</label>
+      <input type="text" id="exName" placeholder="Ej: Bird-Dog" />
+      <label class="field-label">Bloque</label>
+      <input type="text" id="exBlock" placeholder="Ej: Control de pelvis y glúteos" />
+      <label class="field-label">Músculos trabajados</label>
+      <input type="text" id="exMuscles" placeholder="Ej: Core profundo, glúteo mayor" />
+      <div class="grid-3">
+        <div>
+          <label class="field-label">Series</label>
+          <input type="number" id="exSets" min="1" max="10" value="3" />
+        </div>
+        <div>
+          <label class="field-label">Reps / tiempo</label>
+          <input type="text" id="exReps" value="12" />
+        </div>
+        <div>
+          <label class="field-label">Descanso (s)</label>
+          <input type="number" id="exRest" value="60" step="15" />
+        </div>
+      </div>
+      <label class="field-label">Instrucciones de ejecución</label>
+      <textarea id="exCue"></textarea>
+      <label class="field-label">Errores habituales</label>
+      <textarea id="exMistake"></textarea>
+      <div class="grid-2" style="margin-top:14px;">
+        <button class="btn btn-secondary" onclick="closeModal('exerciseModal')">Cancelar</button>
+        <button class="btn btn-primary" onclick="saveExerciseForm()">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Backup JSON -->
+  <div class="modal-backdrop" id="backupModal">
+    <div class="modal">
+      <h2 style="margin-top:0;">Copia de seguridad local (JSON)</h2>
+      <p class="muted">Todos tus datos se guardan en este dispositivo. Puedes exportar o importar un archivo JSON en cualquier momento.</p>
+      <button class="btn btn-primary btn-block" onclick="exportJSON()">⬇️ Exportar copia de seguridad (.json)</button>
+      <label class="field-label" style="margin-top:14px;">Importar archivo .json</label>
+      <input type="file" id="importFile" accept=".json" onchange="importJSON(event)" />
+      <button class="btn btn-danger btn-block" style="margin-top:16px;" onclick="resetAllData()">Restablecer datos de fábrica</button>
+      <button class="btn btn-secondary btn-block" style="margin-top:10px;" onclick="closeModal('backupModal')">Cerrar</button>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "posture_lab_v1";
+
+    const DEFAULT_ROUTINES = {
+      casa: [
+        { id: "c1", block: "Calentamiento y movilidad", name: "Bici estática o cinta suave", muscles: "Sistema cardiovascular, tobillo, cadera", sets: 1, reps: "6 min", rest: 30, cue: "Ritmo conversacional suave para elevar temperatura antes de trabajar el control motor.", mistake: "Empezar demasiado rápido o con mucha resistencia." },
+        { id: "c2", block: "Control de pelvis y glúteos", name: "Retroversión pélvica tumbado", muscles: "Abdomen profundo, glúteos, control lumbar", sets: 3, reps: "12", rest: 45, cue: "Tumbado boca arriba con rodillas flexionadas, exhala y pega suavemente la zona lumbar a la esterilla rotando la pelvis.", mistake: "Aguantar la respiración o empujar fuerte con los pies." },
+        { id: "c3", block: "Control de pelvis y glúteos", name: "Estiramiento de flexores de cadera", muscles: "Psoas-ilíaco, recto femoral", sets: 2, reps: "40 s / lado", rest: 30, cue: "Rodilla trasera en esterilla, haz retroversión pélvica y contrae el glúteo de la pierna trasera antes de avanzar.", mistake: "Arquear la zona lumbar hacia delante." },
+        { id: "c4", block: "Control de pelvis y glúteos", name: "Puente de glúteos (en suelo o cajón)", muscles: "Glúteo mayor, isquiosurales, core", sets: 3, reps: "15", rest: 60, cue: "Sube empujando con talones y manteniendo las costillas bajas y la pelvis en ligera retroversión al llegar arriba.", mistake: "Hiperextender la zona lumbar en la parte alta." },
+        { id: "c5", block: "Hombros y espalda", name: "Deslizamientos en pared (Wall Slides)", muscles: "Trapecio inferior, serrato anterior", sets: 3, reps: "12", rest: 45, cue: "Espalda, cabeza y antebrazos apoyados en la pared. Desliza hacia arriba sin que se separen las lumbares.", mistake: "Encoger los trapecios superiores o despegar costillas." },
+        { id: "c6", block: "Hombros y espalda", name: "Aperturas con banda (Band Pull Apart)", muscles: "Deltoides posterior, romboides, trapecio medio", sets: 3, reps: "15", rest: 45, cue: "Brazos casi rectos, separa la banda llevando las escápulas hacia atrás y ligeramente abajo.", mistake: "Doblar los codos o arquear la espalda." },
+        { id: "c7", block: "Pie y tobillo", name: "Short Foot (pie corto)", muscles: "Musculatura intrínseca del pie, arco plantar", sets: 3, reps: "10 (5 s)", rest: 40, cue: "Sentado en silla o de pie, acerca la base del dedo gordo al talón elevando el arco sin encoger los dedos.", mistake: "Garra con los dedos o despegar la cabeza del primer metatarsiano." },
+        { id: "c8", block: "Pie y tobillo", name: "Elevaciones de talones de pie (con mancuerna opcional)", muscles: "Gastrocnemio, tendón de Aquiles", sets: 3, reps: "12", rest: 60, cue: "Sube controlado en 2 s, pausa 1 s arriba y baja en 3 s manteniendo el apoyo equilibrado.", mistake: "Rebotar abajo o volcar el peso al borde externo." },
+        { id: "c9", block: "Pie y tobillo", name: "Elevaciones de sóleo sentado (mancuerna en rodillas)", muscles: "Sóleo, tendón de Aquiles", sets: 3, reps: "15", rest: 60, cue: "Sentado en silla o banco plano con peso sobre los muslos. Rango completo y lento.", mistake: "Usar impulso de la cadera o hacer el movimiento muy rápido." },
+        { id: "c10", block: "Estabilidad y equilibrio", name: "Equilibrio monopodal en BOSU", muscles: "Estabilizadores de tobillo, pie y glúteo medio", sets: 2, reps: "30 s / pie", rest: 45, cue: "Lado plano o blando según control. Rodilla ligeramente flexionada y arco plantar activo.", mistake: "Bloquear la rodilla o dejar colapsar el arco." }
+      ],
+      gym: [
+        { id: "g1", block: "Calentamiento y movilidad", name: "Movilidad torácica y cadera", muscles: "Columna torácica, flexores de cadera, tobillos", sets: 1, reps: "6 min", rest: 30, cue: "Rotaciones torácicas en cuadrupedia y dorsiflexión de tobillo controlada antes de cargar.", mistake: "Realizar los movimientos con prisa." },
+        { id: "g2", block: "Cadera y pelvis", name: "Abducción de cadera en polea", muscles: "Glúteo medio y menor", sets: 3, reps: "12 / pierna", rest: 60, cue: "Tronco erguido y firme. Abre la pierna lateralmente sin inclinar la pelvis.", mistake: "Balancear el torso para compensar." },
+        { id: "g3", block: "Cadera y pelvis", name: "Puente de glúteo unilateral", muscles: "Glúteo mayor, estabilidad lumbopélvica", sets: 3, reps: "10 / pierna", rest: 60, cue: "Pelvis completamente horizontal durante toda la subida y bajada.", mistake: "Dejar caer la cadera de la pierna libre." },
+        { id: "g4", block: "Espalda y hombros", name: "Face Pull en polea", muscles: "Deltoides posterior, romboides, manguito rotador", sets: 3, reps: "15", rest: 60, cue: "Polea a la altura de la frente, tira hacia la cara abriendo codos y rotando externamente al final.", mistake: "Tirar con la zona lumbar o encoger los hombros." },
+        { id: "g5", block: "Espalda y hombros", name: "Rotación externa de hombro en polea", muscles: "Infraespinoso, redondo menor", sets: 2, reps: "15 / brazo", rest: 45, cue: "Codo pegado al costado a 90° (usa una toalla si ayuda). Movimiento puro de rotación.", mistake: "Despegar el codo o girar el tronco." },
+        { id: "g6", block: "Pie y tobillo", name: "Elevación de sóleo en máquina sentado", muscles: "Sóleo, tendón de Aquiles", sets: 4, reps: "12", rest: 60, cue: "Bajada lenta de 3 segundos, pausa 1 s abajo y subida controlada.", mistake: "Rebotar con el tendón o cargar peso excesivo si hay molestia." },
+        { id: "g7", block: "Pie y tobillo", name: "Elevación de gemelo en máquina de pie", muscles: "Gastrocnemio", sets: 3, reps: "12", rest: 60, cue: "Rodillas extendidas pero sin hiperextender, recorrido completo.", mistake: "Acortar el recorrido superior o inferior." },
+        { id: "g8", block: "Pie y tobillo", name: "Elevación de puntas (tibial anterior)", muscles: "Tibial anterior", sets: 3, reps: "15", rest: 45, cue: "Espalda apoyada en pared, eleva las puntas de los pies hacia las espinillas y aguanta 1 s.", mistake: "Flexionar demasiado las rodillas." },
+        { id: "g9", block: "Pie y tobillo", name: "Inversión de tobillo con banda", muscles: "Tibial posterior", sets: 2, reps: "15 / pie", rest: 45, cue: "Sentado, fija la espinilla y lleva la planta del pie hacia dentro venciendo la resistencia de la banda.", mistake: "Girar toda la pierna desde la cadera." }
+      ]
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return {
+        theme: "dark",
+        routines: JSON.parse(JSON.stringify(DEFAULT_ROUTINES)),
+        drafts: { casa: {}, gym: {} },
+        workoutHistory: [],
+        postureLogs: [],
+        painLogs: []
+      };
+    }
+
+    let state = loadState();
+    let currentWorkoutTab = "casa";
+    let guidedMode = false;
+    let guidedIndex = 0;
+    let timerInterval = null;
+    let timerLeft = 0;
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 1900);
+    }
+
+    // Tema
+    function applyTheme() {
+      document.documentElement.setAttribute("data-theme", state.theme || "dark");
+    }
+    document.getElementById("themeToggle").onclick = () => {
+      state.theme = state.theme === "dark" ? "light" : "dark";
+      applyTheme();
+      saveState();
+      renderCharts();
+    };
+    applyTheme();
+
+    // Backup modal
+    document.getElementById("backupBtn").onclick = () => openModal("backupModal");
+    function openModal(id) { document.getElementById(id).classList.add("open"); }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+    // Navegación
+    function goTo(screenId) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.getElementById("screen-" + screenId).classList.add("active");
+      document.querySelectorAll("nav.bottom-nav button").forEach(b => {
+        b.classList.toggle("active", b.dataset.target === screenId);
+      });
+      if (screenId === "home") renderHome();
+      if (screenId === "workout") renderWorkout();
+      if (screenId === "posture") { renderPostureHistory(); drawPostureChart(); }
+      if (screenId === "pain") { renderPainHistory(); drawPainChart(); checkPainAlert(); }
+      if (screenId === "history") renderHistory();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function openWorkout(tab) {
+      currentWorkoutTab = tab;
+      goTo("workout");
+    }
+
+    function switchWorkoutTab(tab) {
+      currentWorkoutTab = tab;
+      guidedIndex = 0;
+      document.getElementById("tabCasa").classList.toggle("active", tab === "casa");
+      document.getElementById("tabGym").classList.toggle("active", tab === "gym");
+      renderWorkout();
+    }
+
+    function getExIcon(block) {
+      const b = (block || "").toLowerCase();
+      if (b.includes("pie") || b.includes("tobillo")) {
+        return `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3v9l-3 5a2 2 0 0 0 1.7 3H18a2 2 0 0 0 0-4h-4l-1-4V3"/></svg>`;
+      }
+      if (b.includes("hombro") || b.includes("espalda")) {
+        return `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="6" r="2.5"/><path d="M5 13l4-3h6l4 3M12 10v10"/></svg>`;
+      }
+      if (b.includes("calenta")) {
+        return `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2c1 4 5 5 5 10a5 5 0 0 1-10 0c0-3 2-5 3-7 0 2 1 3 2 3z"/></svg>`;
+      }
+      return `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="2"/><path d="M7 12h10M12 7v11M9 18l-2 4M15 18l2 4"/></svg>`;
+    }
+
+    function toggleGuidedMode() {
+      guidedMode = !guidedMode;
+      document.getElementById("guidedBtn").textContent = guidedMode ? "☰ Lista" : "▶ Guiado";
+      renderWorkout();
+    }
+
+    function getDraft(type, exId) {
+      if (!state.drafts[type]) state.drafts[type] = {};
+      if (!state.drafts[type][exId]) state.drafts[type][exId] = { checks: [], weight: "", note: "" };
+      return state.drafts[type][exId];
+    }
+
+    function renderWorkout() {
+      const list = state.routines[currentWorkoutTab] || [];
+      document.getElementById("tabCasa").classList.toggle("active", currentWorkoutTab === "casa");
+      document.getElementById("tabGym").classList.toggle("active", currentWorkoutTab === "gym");
+      document.getElementById("workoutHeaderTitle").textContent =
+        currentWorkoutTab === "casa" ? "Sesión 1: Casa (40–60 min)" : "Sesión 2: Gimnasio (40–60 min)";
+
+      let totalSets = 0, doneSets = 0;
+      list.forEach(ex => {
+        totalSets += ex.sets;
+        const d = getDraft(currentWorkoutTab, ex.id);
+        doneSets += (d.checks || []).filter(Boolean).length;
+      });
+      const pct = totalSets ? Math.round((doneSets / totalSets) * 100) : 0;
+      document.getElementById("workoutProgressText").textContent = `${doneSets} / ${totalSets} series completadas`;
+      document.getElementById("workoutProgressFill").style.width = pct + "%";
+
+      const guidedBox = document.getElementById("guidedContainer");
+      const listBox = document.getElementById("exerciseList");
+
+      if (guidedMode && list.length) {
+        if (guidedIndex >= list.length) guidedIndex = list.length - 1;
+        guidedBox.style.display = "block";
+        listBox.style.display = "none";
+        const ex = list[guidedIndex];
+        guidedBox.innerHTML = buildExerciseCardHTML(ex, guidedIndex, list.length, true) +
+          `<div class="grid-2" style="margin-bottom:14px;">
+            <button class="btn btn-secondary" ${guidedIndex === 0 ? "disabled" : ""} onclick="guidedIndex--; renderWorkout()">← Anterior</button>
+            <button class="btn btn-primary" ${guidedIndex >= list.length - 1 ? "disabled" : ""} onclick="guidedIndex++; renderWorkout()">Siguiente →</button>
+          </div>`;
+      } else {
+        guidedBox.style.display = "none";
+        listBox.style.display = "block";
+        listBox.innerHTML = list.map((ex, i) => buildExerciseCardHTML(ex, i, list.length, false)).join("");
+      }
+    }
+
+    function buildExerciseCardHTML(ex, index, total, isGuided) {
+      const d = getDraft(currentWorkoutTab, ex.id);
+      const checks = d.checks || [];
+      const allDone = checks.filter(Boolean).length >= ex.sets;
+      const setChips = Array.from({ length: ex.sets }, (_, sIdx) => {
+        const checked = !!checks[sIdx];
+        return `<div class="set-chip ${checked ? "checked" : ""}" onclick="toggleSet('${ex.id}', ${sIdx}, ${ex.rest || 60})">
+          ${checked ? "✓" : "○"} Serie ${sIdx + 1}
+        </div>`;
+      }).join("");
+
+      return `
+        <div class="ex-card ${allDone ? "done" : ""}">
+          <div class="ex-header">
+            <div class="ex-illus">${getExIcon(ex.block)}</div>
+            <div class="ex-meta">
+              <div class="ex-block">${isGuided ? `EJERCICIO ${index + 1}/${total} · ` : ""}${ex.block}</div>
+              <div class="ex-title">${ex.name}</div>
+              <div class="ex-muscles">${ex.muscles} · <strong>${ex.sets} × ${ex.reps}</strong> · Desc. ${ex.rest}s</div>
+            </div>
+          </div>
+
+          <div class="sets-row">${setChips}</div>
+
+          <div class="input-row">
+            <input type="text" placeholder="Peso (kg)" value="${d.weight || ""}" onchange="updateDraftField('${ex.id}','weight',this.value)" />
+            <input type="text" placeholder="Notas (sensaciones, dolor...)" value="${d.note || ""}" onchange="updateDraftField('${ex.id}','note',this.value)" />
+          </div>
+
+          <details class="ex-details">
+            <summary>Técnica, errores y opciones</summary>
+            <p style="margin:6px 0;"><strong>Ejecución:</strong> ${ex.cue || "Controla el movimiento."}</p>
+            <p style="margin:6px 0;"><strong>Errores habituales:</strong> ${ex.mistake || "Compensar con la zona lumbar."}</p>
+            <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;">
+              <button class="btn btn-secondary btn-sm" onclick="startTimer(${ex.rest || 60})">⏱ ${ex.rest || 60}s</button>
+              <button class="btn btn-secondary btn-sm" onclick="moveExercise(${index}, -1)">↑</button>
+              <button class="btn btn-secondary btn-sm" onclick="moveExercise(${index}, 1)">↓</button>
+              <button class="btn btn-secondary btn-sm" onclick="openExerciseModal('${ex.id}')">✏️ Editar</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteExercise('${ex.id}')">🗑️</button>
+            </div>
+          </details>
+        </div>
+      `;
+    }
+
+    function toggleSet(exId, sIdx, restSec) {
+      const d = getDraft(currentWorkoutTab, exId);
+      d.checks[sIdx] = !d.checks[sIdx];
+      saveState();
+      renderWorkout();
+      if (d.checks[sIdx]) {
+        startTimer(restSec);
+      }
+    }
+
+    function updateDraftField(exId, field, value) {
+      const d = getDraft(currentWorkoutTab, exId);
+      d[field] = value;
+      saveState();
+    }
+
+    function moveExercise(index, delta) {
+      const list = state.routines[currentWorkoutTab];
+      const newIndex = index + delta;
+      if (newIndex < 0 || newIndex >= list.length) return;
+      [list[index], list[newIndex]] = [list[newIndex], list[index]];
+      saveState();
+      renderWorkout();
+    }
+
+    function deleteExercise(exId) {
+      if (!confirm("¿Eliminar este ejercicio de la rutina?")) return;
+      state.routines[currentWorkoutTab] = state.routines[currentWorkoutTab].filter(e => e.id !== exId);
+      saveState();
+      renderWorkout();
+      showToast("Ejercicio eliminado");
+    }
+
+    function openExerciseModal(exId = "") {
+      document.getElementById("editExId").value = exId;
+      if (exId) {
+        const ex = state.routines[currentWorkoutTab].find(e => e.id === exId);
+        document.getElementById("exModalTitle").textContent = "Editar ejercicio";
+        document.getElementById("exName").value = ex.name;
+        document.getElementById("exBlock").value = ex.block;
+        document.getElementById("exMuscles").value = ex.muscles;
+        document.getElementById("exSets").value = ex.sets;
+        document.getElementById("exReps").value = ex.reps;
+        document.getElementById("exRest").value = ex.rest;
+        document.getElementById("exCue").value = ex.cue || "";
+        document.getElementById("exMistake").value = ex.mistake || "";
+      } else {
+        document.getElementById("exModalTitle").textContent = "Añadir ejercicio";
+        document.getElementById("exName").value = "";
+        document.getElementById("exBlock").value = "Complementario";
+        document.getElementById("exMuscles").value = "";
+        document.getElementById("exSets").value = 3;
+        document.getElementById("exReps").value = "12";
+        document.getElementById("exRest").value = 60;
+        document.getElementById("exCue").value = "";
+        document.getElementById("exMistake").value = "";
+      }
+      openModal("exerciseModal");
+    }
+
+    function saveExerciseForm() {
+      const id = document.getElementById("editExId").value;
+      const name = document.getElementById("exName").value.trim();
+      if (!name) return alert("Introduce un nombre.");
+      const data = {
+        id: id || "ex_" + Date.now(),
+        name,
+        block: document.getElementById("exBlock").value.trim() || "General",
+        muscles: document.getElementById("exMuscles").value.trim() || "—",
+        sets: Math.max(1, parseInt(document.getElementById("exSets").value, 10) || 3),
+        reps: document.getElementById("exReps").value.trim() || "12",
+        rest: Math.max(15, parseInt(document.getElementById("exRest").value, 10) || 60),
+        cue: document.getElementById("exCue").value.trim(),
+        mistake: document.getElementById("exMistake").value.trim()
+      };
+      const list = state.routines[currentWorkoutTab];
+      if (id) {
+        const idx = list.findIndex(e => e.id === id);
+        if (idx !== -1) list[idx] = data;
+      } else {
+        list.push(data);
+      }
+      saveState();
+      closeModal("exerciseModal");
+      renderWorkout();
+      showToast("Ejercicio guardado");
+    }
+
+    function finishWorkout() {
+      const list = state.routines[currentWorkoutTab];
+      const details = list.map(ex => {
+        const d = getDraft(currentWorkoutTab, ex.id);
+        return {
+          name: ex.name,
+          weight: d.weight || "",
+          completedSets: (d.checks || []).filter(Boolean).length,
+          totalSets: ex.sets
+        };
+      }).filter(x => x.completedSets > 0);
+
+      if (details.length === 0) {
+        return alert("Marca al menos una serie completada antes de guardar.");
+      }
+
+      const entry = {
+        id: "w_" + Date.now(),
+        date: new Date().toISOString(),
+        type: currentWorkoutTab,
+        rpe: parseInt(document.getElementById("sessionRpe").value, 10) || 7,
+        details
+      };
+      state.workoutHistory.unshift(entry);
+      state.drafts[currentWorkoutTab] = {};
+      saveState();
+      showToast("¡Sesión guardada!");
+      renderWorkout();
+      renderHome();
+      goTo("history");
+    }
+
+    // Cronómetro
+    function startTimer(seconds) {
+      clearInterval(timerInterval);
+      timerLeft = seconds;
+      updateTimerDisplay();
+      document.getElementById("timerBar").classList.add("visible");
+      timerInterval = setInterval(() => {
+        timerLeft--;
+        updateTimerDisplay();
+        if (timerLeft <= 0) {
+          stopTimer();
+          if (navigator.vibrate) navigator.vibrate([150, 80, 150]);
+          showToast("⏱ ¡Descanso terminado!");
+        }
+      }, 1000);
+    }
+
+    function adjustTimer(delta) {
+      timerLeft = Math.max(5, timerLeft + delta);
+      updateTimerDisplay();
+    }
+
+    function stopTimer() {
+      clearInterval(timerInterval);
+      document.getElementById("timerBar").classList.remove("visible");
+    }
+
+    function updateTimerDisplay() {
+      const m = String(Math.floor(timerLeft / 60)).padStart(2, "0");
+      const s = String(timerLeft % 60).padStart(2, "0");
+      document.getElementById("timerDisplay").textContent = `${m}:${s}`;
+    }
+
+    // Chips interactivos para dolor plantar
+    document.querySelectorAll(".chip-group .sel-chip").forEach(ch => {
+      ch.addEventListener("click", () => ch.classList.toggle("active"));
+    });
+
+    function getSelectedChips(groupId) {
+      return Array.from(document.querySelectorAll(`#${groupId} .sel-chip.active`)).map(c => c.dataset.val);
+    }
+
+    function clearSelectedChips(groupId) {
+      document.querySelectorAll(`#${groupId} .sel-chip.active`).forEach(c => c.classList.remove("active"));
+    }
+
+    // Guardar postura
+    function savePostureLog() {
+      state.postureLogs.unshift({
+        date: new Date().toISOString(),
+        pelvis: +document.getElementById("posPelvis").value,
+        abs: +document.getElementById("posAbs").value,
+        hip: +document.getElementById("posHip").value,
+        shoulder: +document.getElementById("posShoulder").value,
+        stiff: +document.getElementById("posStiff").value,
+        notes: document.getElementById("posNotes").value.trim()
+      });
+      document.getElementById("posNotes").value = "";
+      saveState();
+      renderPostureHistory();
+      drawPostureChart();
+      showToast("Registro postural guardado");
+    }
+
+    function renderPostureHistory() {
+      const el = document.getElementById("postureHistoryList");
+      if (!state.postureLogs.length) {
+        el.innerHTML = `<div class="card muted" style="font-size:13px;">Aún no hay registros semanales.</div>`;
+        return;
+      }
+      el.innerHTML = state.postureLogs.slice(0, 10).map(l => `
+        <div class="card card-tight">
+          <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--text-muted); margin-bottom:6px;">
+            <strong>${new Date(l.date).toLocaleDateString("es-ES")}</strong>
+            <span>Media: ${((l.pelvis + l.abs + l.hip + l.shoulder + l.stiff) / 5).toFixed(1)}/5</span>
+          </div>
+          <div style="font-size:12px;">Pelvis: <b>${l.pelvis}</b> · Abdomen: <b>${l.abs}</b> · Cadera: <b>${l.hip}</b> · Hombros: <b>${l.shoulder}</b> · Rigidez: <b>${l.stiff}</b></div>
+          ${l.notes ? `<p class="muted" style="margin:6px 0 0; font-size:12px;">${l.notes}</p>` : ""}
+        </div>
+      `).join("");
+    }
+
+    // Guardar dolor plantar
+    function savePainLog() {
+      const log = {
+        date: new Date().toISOString(),
+        level: +document.getElementById("painLevel").value,
+        foot: document.getElementById("painFoot").value,
+        locations: getSelectedChips("painLocChips"),
+        times: getSelectedChips("painTimeChips"),
+        types: getSelectedChips("painTypeChips"),
+        activity: document.getElementById("painActivity").value.trim(),
+        notes: document.getElementById("painNotes").value.trim()
+      };
+      state.painLogs.unshift(log);
+      document.getElementById("painLevel").value = 0;
+      document.getElementById("painValLabel").textContent = "0";
+      document.getElementById("painActivity").value = "";
+      document.getElementById("painNotes").value = "";
+      clearSelectedChips("painLocChips");
+      clearSelectedChips("painTimeChips");
+      clearSelectedChips("painTypeChips");
+      saveState();
+      renderPainHistory();
+      drawPainChart();
+      checkPainAlert();
+      showToast("Registro plantar guardado");
+    }
+
+    function checkPainAlert() {
+      const box = document.getElementById("painAlertBox");
+      const recent = state.painLogs.slice(0, 3);
+      if (recent.length >= 3 && recent.every(r => r.level >= 5)) {
+        box.innerHTML = `<div class="alert danger"><strong>⚠️ Alerta de tendencia:</strong> Tus últimos 3 registros son de 5/10 o más. Evita aumentar cargas en gemelo/sóleo y evita entrenar sobre dolor importante. Considera valorar el origen con un profesional sanitario.</div>`;
+      } else if (recent.length >= 3 && recent[0].level > recent[1].level && recent[1].level > recent[2].level) {
+        box.innerHTML = `<div class="alert warn"><strong>⚠️ Aumento progresivo:</strong> El dolor ha subido en los últimos 3 registros. Mantén o reduce el volumen de impacto y fuerza en el pie hasta estabilizarlo.</div>`;
+      } else {
+        box.innerHTML = "";
+      }
+    }
+
+    function renderPainHistory() {
+      const el = document.getElementById("painHistoryList");
+      if (!state.painLogs.length) {
+        el.innerHTML = `<div class="card muted" style="font-size:13px;">Sin registros diarios todavía.</div>`;
+        return;
+      }
+      el.innerHTML = state.painLogs.slice(0, 14).map(l => `
+        <div class="card card-tight">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong>${new Date(l.date).toLocaleDateString("es-ES")} · ${l.foot}</strong>
+            <span class="pill ${l.level >= 6 ? "danger" : "accent"}">${l.level}/10</span>
+          </div>
+          <div class="muted" style="font-size:12px; margin-top:4px;">
+            ${l.locations.length ? l.locations.join(", ") : "Sin zona especificada"}
+            ${l.times.length ? " · " + l.times.join(", ") : ""}
+          </div>
+          ${l.types.length ? `<div style="font-size:12px; margin-top:3px;">Sensación: ${l.types.join(", ")}</div>` : ""}
+          ${l.activity ? `<div style="font-size:12px; margin-top:3px;">Actividad: ${l.activity}</div>` : ""}
+          ${l.notes ? `<div class="muted" style="font-size:12px; margin-top:3px;">${l.notes}</div>` : ""}
+        </div>
+      `).join("");
+    }
+
+    // Gráficos en Canvas nativo
+    function drawLineChart(canvasId, values, maxVal, color) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.scale(dpr, dpr);
+      const w = rect.width, h = rect.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const pad = 24;
+      const styles = getComputedStyle(document.documentElement);
+      const muted = styles.getPropertyValue("--text-muted").trim();
+      const border = styles.getPropertyValue("--border").trim();
+
+      ctx.strokeStyle = border;
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 2; i++) {
+        const y = pad + ((h - pad * 2) * i) / 2;
+        ctx.beginPath(); ctx.moveTo(pad, y); ctx.lineTo(w - pad, y); ctx.stroke();
+      }
+
+      if (!values.length) {
+        ctx.fillStyle = muted;
+        ctx.font = "12px -apple-system, sans-serif";
+        ctx.fillText("Añade registros para ver la evolución", pad, h / 2);
+        return;
+      }
+
+      const step = values.length > 1 ? (w - pad * 2) / (values.length - 1) : 0;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      values.forEach((v, i) => {
+        const x = values.length > 1 ? pad + i * step : w / 2;
+        const y = h - pad - (v / maxVal) * (h - pad * 2);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      ctx.fillStyle = color;
+      values.forEach((v, i) => {
+        const x = values.length > 1 ? pad + i * step : w / 2;
+        const y = h - pad - (v / maxVal) * (h - pad * 2);
+        ctx.beginPath(); ctx.arc(x, y, 4.5, 0, Math.PI * 2); ctx.fill();
+      });
+    }
+
+    function drawPainChart() {
+      const data = state.painLogs.slice(0, 14).reverse().map(l => l.level);
+      drawLineChart("painChart", data, 10, "#ff4d5e");
+    }
+
+    function drawPostureChart() {
+      const data = state.postureLogs.slice(0, 12).reverse().map(l => (l.pelvis + l.abs + l.hip + l.shoulder + l.stiff) / 5);
+      drawLineChart("postureChart", data, 5, "#b7ff2a");
+    }
+
+    function renderCharts() {
+      drawPainChart();
+      drawPostureChart();
+    }
+
+    // Home & History
+    function getThisWeekWorkouts() {
+      const now = new Date();
+      const weekAgo = new Date(now.getTime() - 7 * 86400000);
+      return state.workoutHistory.filter(w => new Date(w.date) >= weekAgo);
+    }
+
+    function renderHome() {
+      const weekW = getThisWeekWorkouts();
+      const count = Math.min(weekW.length, 2);
+      document.getElementById("statWeekCount").textContent = `${weekW.length}/2`;
+      const pct = Math.min(100, Math.round((count / 2) * 100));
+      document.getElementById("weekPctLabel").textContent = pct + "%";
+      document.getElementById("weekProgressFill").style.width = pct + "%";
+
+      const streak = state.workoutHistory.length ? Math.max(1, Math.floor(state.workoutHistory.length / 2)) : 0;
+      document.getElementById("statStreak").textContent = streak;
+
+      const pain7 = state.painLogs.slice(0, 7);
+      if (pain7.length) {
+        const avg = (pain7.reduce((a, b) => a + b.level, 0) / pain7.length).toFixed(1);
+        document.getElementById("statPainAvg").textContent = avg;
+      } else {
+        document.getElementById("statPainAvg").textContent = "—";
+      }
+
+      const last = state.workoutHistory[0];
+      if (!last || last.type === "gym") {
+        document.getElementById("nextSessionText").textContent = "Sesión 1: Casa — Control pélvico, escápulas y pie/tobillo.";
+      } else {
+        document.getElementById("nextSessionText").textContent = "Sesión 2: Gimnasio — Poleas, glúteo unilateral y máquina de sóleo/gemelo.";
+      }
+    }
+
+    function renderHistory() {
+      // Calendario últimos 7 días
+      const cal = document.getElementById("calStrip");
+      const days = ["D", "L", "M", "X", "J", "V", "S"];
+      const htmlDays = [];
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date(Date.now() - i * 86400000);
+        const ds = d.toISOString().slice(0, 10);
+        const has = state.workoutHistory.some(w => w.date.slice(0, 10) === ds);
+        htmlDays.push(`<div class="cal-day ${has ? "done" : ""}">
+          <div style="font-weight:700;">${days[d.getDay()]}</div>
+          <div style="color:var(--text-muted);">${d.getDate()}</div>
+          <div style="margin-top:2px;">${has ? "🟢" : "·"}</div>
+        </div>`);
+      }
+      cal.innerHTML = htmlDays.join("");
+
+      // Recomendación de progresión
+      const recentPain = state.painLogs.slice(0, 3);
+      const highPain = recentPain.some(p => p.level >= 5);
+      const adviceEl = document.getElementById("progressionAdvice");
+      if (highPain) {
+        adviceEl.textContent = "Hay registros recientes de dolor plantar ≥ 5/10. Se recomienda NO aumentar cargas y priorizar técnica, control motor y recuperación.";
+      } else {
+        adviceEl.textContent = "Sin dolor plantar elevado reciente. Si completaste todas las series con buena técnica y RPE ≤ 7, puedes subir 1–2 reps o el siguiente salto mínimo de peso.";
+      }
+
+      // Lista entrenos
+      const el = document.getElementById("workoutHistoryList");
+      if (!state.workoutHistory.length) {
+        el.innerHTML = `<div class="card muted" style="font-size:13px;">Aún no has completado ninguna sesión.</div>`;
+        return;
+      }
+      el.innerHTML = state.workoutHistory.slice(0, 20).map(w => `
+        <div class="card card-tight">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong>${w.type === "casa" ? "🏠 Sesión Casa" : "🏋️ Sesión Gimnasio"}</strong>
+            <span class="pill accent">RPE ${w.rpe}/10</span>
+          </div>
+          <div class="muted" style="font-size:12px; margin:3px 0 6px;">${new Date(w.date).toLocaleString("es-ES")}</div>
+          <div style="font-size:12px;">
+            ${w.details.map(d => `${d.name} (${d.completedSets}/${d.totalSets}${d.weight ? " · " + d.weight + " kg" : ""})`).join(" · ")}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    // Exportar / Importar JSON
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `posture-lab-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Copia exportada");
+    }
+
+    function importJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed.routines) throw new Error();
+          state = parsed;
+          saveState();
+          applyTheme();
+          renderHome();
+          closeModal("backupModal");
+          showToast("Copia importada con éxito");
+        } catch {
+          alert("El archivo JSON no es válido.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetAllData() {
+      if (!confirm("¿Seguro que quieres borrar todos tus datos locales?")) return;
+      localStorage.removeItem(STORAGE_KEY);
+      state = loadState();
+      applyTheme();
+      renderHome();
+      closeModal("backupModal");
+      showToast("Datos restablecidos");
+    }
+
+    // Inicialización
+    renderHome();
+    renderWorkout();
+  </script>
+</body>
+</html>
